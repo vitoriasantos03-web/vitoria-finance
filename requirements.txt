@@ -1,3 +1,6 @@
 fastapi
 uvicorn[standard]
 python-multipart
+# Dependências de teste (pytest + TestClient do FastAPI)
+pytest
+httpx

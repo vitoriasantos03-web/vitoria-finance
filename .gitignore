@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 venv/
 .env
+# Banco SQLite local e arquivos temporários dele
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+# Artefatos de teste
+.pytest_cache/

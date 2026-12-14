@@ -11,13 +11,26 @@ Aplicação web full stack de controle financeiro pessoal, feita com FastAPI no 
 - Gráfico de distribuição entre receitas e despesas
 - Exportação das transações em CSV
 - Interface responsiva para desktop e celular
+- Persistência em banco de dados SQLite: os dados continuam salvos ao reiniciar o servidor
 
 ## Tecnologias
 
 - Python e FastAPI (API REST)
+- SQLite (banco de dados, usando o módulo `sqlite3` da biblioteca padrão do Python)
 - HTML, CSS e JavaScript
+- Pytest e TestClient do FastAPI (testes automatizados)
 
-> Observação: nesta versão os dados ficam em memória e são reiniciados quando o servidor para. A próxima evolução planejada é persistir em banco de dados.
+## Banco de dados
+
+As transações são salvas em um arquivo SQLite chamado `finance.db`, criado automaticamente ao lado do `main.py` na primeira vez que a API é usada. Nessa primeira criação, três transações de exemplo (Salário, Aluguel e Mercado) são inseridas para a tela não começar vazia; depois disso, valem apenas os dados salvos — apagar tudo não traz os exemplos de volta.
+
+O arquivo `finance.db` não é versionado no Git (está no `.gitignore`). Para recomeçar do zero, basta apagar o arquivo e subir o servidor de novo.
+
+Para usar outro caminho de banco, defina a variável de ambiente `FINANCE_DB_PATH`:
+
+```bash
+FINANCE_DB_PATH=/caminho/para/meu-banco.db uvicorn main:app --reload
+```
 
 ## Como rodar
 
@@ -29,3 +42,25 @@ uvicorn main:app --reload
 ```
 
 Depois abra http://127.0.0.1:8000 no navegador. A documentação automática da API fica em http://127.0.0.1:8000/docs.
+
+## Endpoints da API
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/` | Página inicial (front-end) |
+| GET | `/transacoes` | Lista todas as transações |
+| POST | `/transacoes` | Cria uma transação (`descricao`, `valor`, `tipo`, `categoria`, `usuario`) |
+| DELETE | `/transacoes/{id}` | Exclui a transação pelo id |
+| GET | `/saldo` | Retorna o saldo total |
+| GET | `/resumo` | Retorna total de receitas, total de despesas e saldo |
+
+## Como testar
+
+Os testes usam um banco SQLite temporário (via `FINANCE_DB_PATH`), então não alteram o `finance.db` real:
+
+```bash
+pip install -r requirements.txt
+pytest -v
+```
+
+Os testes cobrem listagem, criação, exclusão, saldo, resumo e a persistência dos dados ao reiniciar o app usando o mesmo arquivo de banco.
